@@ -4100,8 +4100,20 @@ constexpr IlRows58 kIlRows58_70[] = {   // V100-SXM2-16GB (200W/1020MHz, two run
     {14, {{0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}}},   // Q6_K
     {11, {{0, 1, 2, 1, 1}, {1, 2, 2, 2, 2}, {1, 2, 2, 2, 2}, {1, 2, 1, 1, 1}}},   // Q3_K
 };
+// Pascal with dp4a (sm_61): read off mmvq_il_parity --bench --emit-table (MMVQ_IL_ONLY=q4lite, the Qwen4-35B-A3B
+// shapes: 2048x8192 / 2048x4096 / 4096x2048 and the 2048x248320 Q5_K head) on two GTX 1080s (each card alone, 7 rounds),
+// cells kept where both cards agree (rows 4 runs as 2 at 5+ columns, so 2 and 4 count as the same), else 0; class 0
+// (n_out < 2048) was not measured and stays 0.  E.g. the Q5_K head at 5 columns 3898 -> 2644 us, IQ4_XS 2048x8192 at
+// 5 columns 181 -> 55 us.  Bitwise equal to native_mmvq (the tool's parity run passed on both cards).
+constexpr IlRows58 kIlRows58_61[] = {
+    {23, {{0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 1, 0, 0}}},   // IQ4_XS
+    {12, {{0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}}},   // Q4_K
+    {13, {{0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}}},   // Q5_K
+    {14, {{0, 2, 2, 2, 2}, {0, 2, 2, 2, 2}, {0, 1, 1, 1, 1}, {0, 2, 2, 2, 2}}},   // Q6_K
+};
 struct Il58Arch { int cc; const IlRows58* t; size_t n; };
 constexpr Il58Arch kIl58Arch[] = {
+    {61, kIlRows58_61, sizeof(kIlRows58_61) / sizeof(IlRows58)},
     {70, kIlRows58_70, sizeof(kIlRows58_70) / sizeof(IlRows58)},
     {80, kIlRows58_80, sizeof(kIlRows58_80) / sizeof(IlRows58)},
     {120, kIlRows58_120, sizeof(kIlRows58_120) / sizeof(IlRows58)},
